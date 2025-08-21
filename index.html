@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Control Panel — Demo</title>
+  <!-- Google Font (optional) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #ffffff;
+      --card: #f7f9fb;
+      --accent: #4f46e5;
+      --muted: #6b7280;
+      --success: #10b981;
+      --danger: #ef4444;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      font-size:16px;
+    }
+    .container{
+      width:100%;
+      max-width:920px;
+      background:linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      border-radius:14px;
+      box-shadow: 0 8px 30px rgba(15,23,42,0.08);
+      padding:28px;
+      gap:18px;
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      align-items:start;
+    }
+    header{
+      grid-column: 1 / -1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      margin-bottom:6px;
+    }
+    header h1{
+      margin:0;
+      font-size:20px;
+      font-weight:700;
+      letter-spacing:-0.2px;
+    }
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .panel{
+      background:var(--card);
+      border-radius:10px;
+      padding:18px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .left .panel{margin-bottom:16px}
+    .row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 0;
+      border-bottom:1px dashed rgba(15,23,42,0.04);
+    }
+    .row:last-child{border-bottom:0;padding-bottom:0}
+    .label{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .label .title{font-weight:600}
+    .label .desc{font-size:13px;color:var(--muted)}
+    /* Toggle */
+    .toggle{
+      --w:48px; --h:28px;
+      width:var(--w); height:var(--h);
+      background:rgba(15,23,42,0.08);
+      border-radius:999px;
+      padding:4px;
+      display:inline-flex;
+      align-items:center;
+      position:relative;
+      cursor:pointer;
+      transition:all .18s ease;
+    }
+    .toggle .knob{
+      width:calc(var(--h) - 8px);
+      height:calc(var(--h) - 8px);
+      background:white;
+      border-radius:50%;
+      box-shadow:0 2px 6px rgba(2,6,23,0.12);
+      transform:translateX(0);
+      transition:all .18s ease;
+    }
+    .toggle.on{
+      background:linear-gradient(90deg,var(--accent),#7c3aed);
+    }
+    .toggle.on .knob{
+      transform:translateX(calc(var(--w) - var(--h)));
+    }
+    /* Slider */
+    .slider-wrap{display:flex;gap:12px;align-items:center}
+    .slider{
+      -webkit-appearance:none;
+      appearance:none;
+      width:180px;
+      height:6px;
+      background:rgba(15,23,42,0.08);
+      border-radius:99px;
+      outline:none;
+    }
+    .slider::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      width:16px;height:16px;border-radius:50%;
+      background:white;border:3px solid var(--accent);
+      box-shadow:0 2px 6px rgba(2,6,23,0.12);
+    }
+    .sidebar{
+      display:flex;flex-direction:column;gap:14px;
+    }
+    .status {padding:12px;border-radius:8px;background:#fff;box-shadow:0 4px 12px rgba(2,6,23,0.06)}
+    .status h3{margin:0 0 8px 0;font-size:14px}
+    .status p{margin:0;color:var(--muted);font-size:13px}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;
+      background:transparent;border:1px solid rgba(15,23,42,0.06);cursor:pointer;font-weight:600;
+    }
+    .btn.primary{
+      background:var(--accent);color:white;border:0;box-shadow:0 6px 18px rgba(79,70,229,0.18);
+    }
+    .log{
+      font-family:monospace;background:#0f172a;color:#fff;padding:10px;border-radius:8px;height:140px;overflow:auto;font-size:13px;
+    }
+    .footer{
+      grid-column:1/-1;margin-top:12px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;
+    }
+    @media (max-width:880px){
+      .container{grid-template-columns:1fr; padding:18px}
+      .sidebar{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Control panel">
+    <header>
+      <div>
+        <h1>Bảng điều khiển (Demo)</h1>
+        <p>Giao diện quản lý tính năng — chỉ demo UI, không thực thi chức năng game.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn" id="resetBtn" title="Reset trạng thái">Reset</button>
+        <button class="btn primary" id="applyBtn" title="Áp dụng">Áp dụng</button>
+      </div>
+    </header>
+
+    <section class="left">
+      <div class="panel">
+        <div class="row">
+          <div class="label">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#eef2ff,#eef8ff);display:flex;align-items:center;justify-content:center">
+              <!-- simple SVG icon -->
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="title">Nhạy màn</div>
+              <div class="desc">buff(nhạy màn).</div>
+            </div>
+          </div>
+          <div class="slider-wrap">
+            <input id="sensitivity" class="slider" type="range" min="1" max="100" value="50" />
+            <div id="sVal" style="min-width:36px;text-align:right;font-weight:600">50</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#fff7ed,#fff8f0);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="title">Buff màn bá sàn</div>
+              <div class="desc">Tăng cường hiển thị / hiệu ứng màn (demo).</div>
+            </div>
+          </div>
+          <div class="toggleWrap">
+            <div class="toggle" data-key="buff" role="switch" aria-checked="false" tabindex="0">
+              <div class="knob"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#eff6ff,#f0f9ff);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="1.6"/></svg>
+            </div>
+            <div>
+              <div class="title">Aimlock</div>
+              <div class="desc">Khóa mục tiêu (UI toggle).</div>
+            </div>
+          </div>
+          <div class="toggle" data-key="aimlock" role="switch" aria-checked="false" tabindex="0">
+            <div class="knob"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#fef2f2,#fff5f5);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="#ef4444" stroke-width="1.6"/></svg>
+            </div>
+            <div>
+              <div class="title">ESP</div>
+              <div class="desc">Hiển thị thông tin (demo).</div>
+            </div>
+          </div>
+          <div class="toggle" data-key="esp" role="switch" aria-checked="false" tabindex="0">
+            <div class="knob"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#eef7ed,#f3fff0);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 12h18" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="title">Line</div>
+              <div class="desc">Vẽ đường chỉ player (UI).</div>
+            </div>
+          </div>
+          <div class="toggle" data-key="line" role="switch" aria-checked="false" tabindex="0">
+            <div class="knob"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#f8f0ff,#fbf8ff);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="title">Tâm ảo</div>
+              <div class="desc">Hiển thị tâm ảo/crosshair (UI).</div>
+            </div>
+          </div>
+          <div class="toggle" data-key="fakeCross" role="switch" aria-checked="false" tabindex="0">
+            <div class="knob"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#f0fdf4,#f6fff7);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="title">Aimbot</div>
+              <div class="desc">Tự động ghim cổ(UI toggle only).</div>
+            </div>
+          </div>
+          <div class="toggle" data-key="aimbot" role="switch" aria-checked="false" tabindex="0">
+            <div class="knob"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="status panel">
+        <h3>Trạng thái nhanh</h3>
+        <p id="quickStatus">Không có thao tác</p>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 12px 0">Lịch sử hoạt động</h3>
+        <div class="log" id="logBox" aria-live="polite">—</div>
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <button class="btn" id="exportBtn" title="Xuất cấu hình">Xuất cấu hình</button>
+        <button class="btn" id="importBtn" title="Nhập cấu hình">Nhập</button>
+      </div>
+    </aside>
+
+    <div class="footer">
+      <div>Phiên bản: <strong>Demo UI v1.0</strong></div>
+      <div style="color:var(--muted)">Lưu ý: giao diện minh họa trạng thái, không thực thi can thiệp game.</div>
+    </div>
+  </div>
+
+  <script>
+    // --- Utility & state ---
+    const toggles = Array.from(document.querySelectorAll('.toggle'));
+    const slider = document.getElementById('sensitivity');
+    const sVal = document.getElementById('sVal');
+    const logBox = document.getElementById('logBox');
+    const quickStatus = document.getElementById('quickStatus');
+    const applyBtn = document.getElementById('applyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+
+    const defaultState = {
+      sensitivity: 50,
+      buff: false,
+      aimlock: false,
+      esp: false,
+      line: false,
+      fakeCross: false,
+      aimbot: false
+    };
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem('demoControlState');
+        if(!raw) return {...defaultState};
+        return {...defaultState, ...JSON.parse(raw)};
+      }catch(e){ return {...defaultState};}
+    }
+
+    function saveState(state){
+      localStorage.setItem('demoControlState', JSON.stringify(state));
+    }
+
+    function appendLog(text){
+      const time = new Date().toLocaleTimeString();
+      logBox.textContent = `${time} — ${text}\n` + logBox.textContent;
+    }
+
+    // initialize UI from state
+    let state = loadState();
+    function applyStateToUI(){
+      slider.value = state.sensitivity;
+      sVal.textContent = state.sensitivity;
+      toggles.forEach(t=>{
+        const key = t.getAttribute('data-key');
+        const on = !!state[key];
+        if(on) t.classList.add('on');
+        else t.classList.remove('on');
+        t.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      quickStatus.textContent = 'Đã load cấu hình.';
+      appendLog('Cấu hình đã được load.');
+    }
+    applyStateToUI();
+
+    // toggle interaction
+    toggles.forEach(t=>{
+      t.addEventListener('click', ()=> {
+        const key = t.getAttribute('data-key');
+        state[key] = !state[key];
+        saveState(state);
+        t.classList.toggle('on', state[key]);
+        t.setAttribute('aria-checked', state[key] ? 'true' : 'false');
+        appendLog(`${key} -> ${state[key] ? 'BẬT' : 'TẮT'}`);
+        quickStatus.textContent = `${key} ${state[key] ? 'BẬT' : 'TẮT'}`;
+      });
+      // keyboard accessible
+      t.addEventListener('keydown', (e)=>{
+        if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); t.click(); }
+      });
+    });
+
+    // slider
+    slider.addEventListener('input', (e)=>{
+      const v = Number(e.target.value);
+      sVal.textContent = v;
+      state.sensitivity = v;
+    });
+    slider.addEventListener('change', ()=>{
+      saveState(state);
+      appendLog(`Nhạy màn set ${state.sensitivity}`);
+      quickStatus.textContent = `Nhạy màn ${state.sensitivity}`;
+    });
+
+    // Apply button (simulates applying)
+    applyBtn.addEventListener('click', ()=>{
+      saveState(state);
+      appendLog('Áp dụng cấu hình (demo).');
+      quickStatus.textContent = 'Đã áp dụng cấu hình';
+      // small visual feedback
+      applyBtn.textContent = 'Đã áp dụng';
+      setTimeout(()=> applyBtn.textContent = 'Áp dụng', 900);
+    });
+
+    // Reset
+    resetBtn.addEventListener('click', ()=>{
+      state = {...defaultState};
+      saveState(state);
+      applyStateToUI();
+      appendLog('Reset về mặc định');
+      quickStatus.textContent = 'Đã reset';
+    });
+
+    // Export / Import (JSON)
+    exportBtn.addEventListener('click', ()=>{
+      const data = JSON.stringify(state, null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'config-demo.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      appendLog('Xuất cấu hình dưới dạng JSON');
+    });
+
+    importBtn.addEventListener('click', async ()=>{
+      // use file picker
+      const [fileHandle] = await (window.showOpenFilePicker ? window.showOpenFilePicker({multiple:false,types:[{description:'JSON',accept:{'application/json':['.json']}}]}) : Promise.resolve([])).catch(()=>[]);
+      if(fileHandle){
+        // If using file handle returned by showOpenFilePicker
+        const file = await fileHandle.getFile();
+        const text = await file.text();
+        try{
+          const obj = JSON.parse(text);
+          state = {...defaultState, ...obj};
+          saveState(state);
+          applyStateToUI();
+          appendLog('Đã nhập cấu hình từ file');
+        }catch(e){
+          appendLog('Lỗi: file không hợp lệ');
+          alert('File không hợp lệ');
+        }
+      }else{
+        // fallback: create an invisible input
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json,application/json';
+        inp.onchange = async (ev)=>{
+          const f = ev.target.files[0];
+          if(!f) return;
+          const txt = await f.text();
+          try{
+            const obj = JSON.parse(txt);
+            state = {...defaultState, ...obj};
+            saveState(state);
+            applyStateToUI();
+            appendLog('Đã nhập cấu hình từ file');
+          }catch(e){
+            appendLog('Lỗi: file không hợp lệ');
+            alert('File không hợp lệ');
+          }
+        };
+        inp.click();
+      }
+    });
+
+    // accessibility: announce initial state
+    appendLog('Giao diện sẵn sàng.');
+  </script>
+</body>
+</html>
